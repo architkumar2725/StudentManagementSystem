@@ -11,7 +11,7 @@ public class StudentForm extends JFrame implements ActionListener {
 
     JTextField t1, t2, t3, t4;
 
-    JButton addBtn, viewBtn, deleteBtn, updateBtn;
+    JButton addBtn, viewBtn, updateBtn, deleteBtn;
 
     JTable table;
     JScrollPane scrollPane;
@@ -100,6 +100,8 @@ public class StudentForm extends JFrame implements ActionListener {
 
         add(scrollPane);
 
+        // FRAME SETTINGS
+
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
         setVisible(true);
@@ -127,7 +129,7 @@ public class StudentForm extends JFrame implements ActionListener {
 
                 pst.executeUpdate();
 
-                JOptionPane.showMessageDialog(this, "Record Added");
+                JOptionPane.showMessageDialog(this, "Record Added Successfully");
 
                 clearFields();
             }
@@ -168,37 +170,75 @@ public class StudentForm extends JFrame implements ActionListener {
                 scrollPane.setViewportView(table);
             }
 
-            // DELETE RECORD
-
-            if (e.getSource() == deleteBtn) {
-
-                pst = con.prepareStatement(
-                        "DELETE FROM student WHERE name=?");
-
-                pst.setString(1, t1.getText());
-
-                pst.executeUpdate();
-
-                JOptionPane.showMessageDialog(this, "Record Deleted");
-
-                clearFields();
-            }
-
             // UPDATE RECORD
 
             if (e.getSource() == updateBtn) {
 
+                String id = JOptionPane.showInputDialog(
+                        this,
+                        "Enter Student ID to Update"
+                );
+
                 pst = con.prepareStatement(
-                        "UPDATE student SET department=?, email=?, phone=? WHERE name=?");
+                        "UPDATE student SET name=?, department=?, email=?, phone=? WHERE id=?");
 
-                pst.setString(1, t2.getText());
-                pst.setString(2, t3.getText());
-                pst.setString(3, t4.getText());
-                pst.setString(4, t1.getText());
+                pst.setString(1, t1.getText());
+                pst.setString(2, t2.getText());
+                pst.setString(3, t3.getText());
+                pst.setString(4, t4.getText());
+                pst.setInt(5, Integer.parseInt(id));
 
-                pst.executeUpdate();
+                int rows = pst.executeUpdate();
 
-                JOptionPane.showMessageDialog(this, "Record Updated");
+                if (rows > 0) {
+
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Record Updated Successfully"
+                    );
+
+                } else {
+
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Student ID Not Found"
+                    );
+                }
+
+                clearFields();
+            }
+
+            // DELETE RECORD USING ID
+
+            if (e.getSource() == deleteBtn) {
+
+                String id = JOptionPane.showInputDialog(
+                        this,
+                        "Enter Student ID to Delete"
+                );
+
+                pst = con.prepareStatement(
+                        "DELETE FROM student WHERE id=?"
+                );
+
+                pst.setInt(1, Integer.parseInt(id));
+
+                int rows = pst.executeUpdate();
+
+                if (rows > 0) {
+
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Record Deleted Successfully"
+                    );
+
+                } else {
+
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Student ID Not Found"
+                    );
+                }
 
                 clearFields();
             }
